@@ -41,8 +41,8 @@ ssh-keygen -t ed25519 -f oci_a1_key
 リポジトリの Settings > Secrets and variables > Actions で追加する。
 
 Secrets:
-- `OCI_CONFIG`: 手順1でコピーした設定プレビュー全文
-- `OCI_PRIVATE_KEY`: ダウンロードした秘密鍵ファイルの中身全文
+- `OCICONFIG`: 手順1でコピーした設定プレビュー全文
+- `OCIPRIVATEKEY`: ダウンロードした秘密鍵ファイルの中身全文
 - `NOTIFY_WEBHOOK_URL`（任意）: 作成成功の通知先 Slack/Discord Webhook
 
 Variables:
