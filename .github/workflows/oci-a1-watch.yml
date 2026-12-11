@@ -1,0 +1,62 @@
+name: OCI A1 capacity watch
+
+on:
+  schedule:
+    # Offset from the top of the hour, when GitHub's scheduler is busiest.
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: oci-a1-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OCI SDK
+        run: pip install "oci==2.192.0"
+      - name: Write OCI config (from secrets, never printed)
+        env:
+          OCI_CONFIG: ${{ secrets.OCI_CONFIG }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_SSH_PUBLIC_KEY: ${{ vars.OCI_SSH_PUBLIC_KEY }}
+        run: |
+          mkdir -p ~/.oci
+          printf '%s' "$OCI_CONFIG" > ~/.oci/config
+          printf '%s' "$OCI_PRIVATE_KEY" > ~/.oci/oci_api_key.pem
+          chmod 600 ~/.oci/config ~/.oci/oci_api_key.pem
+          # Point key_file at the key written above, whatever the pasted
+          # config preview contained.
+          sed -i 's|^key_file=.*|key_file=/home/runner/.oci/oci_api_key.pem|' ~/.oci/config
+          grep -q '^key_file=' ~/.oci/config || echo 'key_file=/home/runner/.oci/oci_api_key.pem' >> ~/.oci/config
+          printf '%s' "$OCI_SSH_PUBLIC_KEY" > /tmp/ssh_key.pub
+      - name: Watch and launch when capacity appears
+        env:
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python3 watch_a1.py --launch --setup-network \
+            --ssh-public-key-file /tmp/ssh_key.pub \
+            --interval-seconds 45 --max-minutes 8
+          code=$?
+          if [ "$code" -eq 0 ]; then
+            echo "Capacity captured. Disabling this workflow." >> "$GITHUB_STEP_SUMMARY"
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/oci-a1-watch.yml/disable" || true
+          elif [ "$code" -eq 3 ]; then
+            echo "No capacity this run." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          else
+            echo "Fatal error (auth/config). Fix secrets or policy." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
