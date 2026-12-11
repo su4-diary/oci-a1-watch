@@ -27,8 +27,8 @@ jobs:
         run: pip install "oci==2.192.0"
       - name: Write OCI config (from secrets, never printed)
         env:
-          OCI_CONFIG: ${{ secrets.OCI_CONFIG }}
-          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_CONFIG: ${{ secrets.OCICONFIG }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCIPRIVATEKEY }}
           OCI_SSH_PUBLIC_KEY: ${{ vars.OCI_SSH_PUBLIC_KEY }}
         run: |
           mkdir -p ~/.oci
