@@ -56,8 +56,8 @@ python3 watch_a1.py --self-test       # SDKなしで判定ロジックだけ確�
 
 - GitHub Actions: 非公開リポジトリを作り、`watch_a1.py` を置いて
   `github-actions-watch.yml` を `.github/workflows/` に置く。
-  Settings > Secrets and variables > Actions で、Secrets に `OCI_CONFIG`
-  （config全文）と `OCI_PRIVATE_KEY`（秘密鍵）を入れ、Variables に
+  Settings > Secrets and variables > Actions で、Secrets に `OCICONFIG`
+  （config全文）と `OCIPRIVATEKEY`（秘密鍵）を入れ、Variables に
   `OCI_SSH_PUBLIC_KEY`（SSH公開鍵）を入れる。10分ごとに起動し、約8分間
   チェックする。作成に成功したらワークフローは自動で無効化される。
   スケジュール実行はリポジトリが60日間無活動だと止まる点だけ注意。
