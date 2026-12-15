@@ -17,7 +17,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,7 +48,7 @@ jobs:
           set +e
           python3 watch_a1.py --launch --setup-network \
             --ssh-public-key-file /tmp/ssh_key.pub \
-            --interval-seconds 45 --max-minutes 8
+            --interval-seconds 45 --max-minutes 50
           code=$?
           if [ "$code" -eq 0 ]; then
             echo "Capacity captured. Disabling this workflow." >> "$GITHUB_STEP_SUMMARY"
